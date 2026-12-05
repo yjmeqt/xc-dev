@@ -38,7 +38,7 @@ Reserved set:
 
 ```
 project_root  xc_dev_dir  derived_data  build_products_dir  app_path
-date  timestamp  user  home
+date  timestamp  user  home  gate
 git_root  git_branch  git_sha  git_worktree_dir  git_worktree_name  git_worktree_slug  git_main_root
 sim_id  sim_name  sim_runtime
 path  scheme  configuration  bundle_id  product_name
@@ -59,6 +59,7 @@ These are computed from the project state and environment. No git involvement.
 | `{{timestamp}}` | Unix seconds at process start. |
 | `{{user}}` | `$USER` |
 | `{{home}}` | `$HOME` |
+| `{{gate}}` | This binary's `:gate` (e.g. `/Users/me/.cargo/bin/xc-dev :gate`). Prefix `xcodebuild` with it to queue under the build semaphore; see [examples](examples.md#limit-concurrent-builds). |
 
 ### Customizing `{{derived_data}}`
 

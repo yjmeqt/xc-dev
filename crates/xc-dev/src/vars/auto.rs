@@ -12,6 +12,7 @@ pub struct AutoVars {
     pub timestamp: String,
     pub user: Option<String>,
     pub home: Option<String>,
+    pub gate: String,
 }
 
 impl AutoVars {
@@ -43,6 +44,7 @@ impl AutoVars {
             timestamp: now.timestamp().to_string(),
             user: std::env::var("USER").ok(),
             home: std::env::var("HOME").ok(),
+            gate: gate_command(),
         }
     }
 
@@ -57,6 +59,7 @@ impl AutoVars {
             "timestamp" => Some(self.timestamp.clone()),
             "user" => self.user.clone(),
             "home" => self.home.clone(),
+            "gate" => Some(self.gate.clone()),
             _ => None,
         }
     }
@@ -72,6 +75,7 @@ pub const RESERVED: &[&str] = &[
     "timestamp",
     "user",
     "home",
+    "gate",
     "git_root",
     "git_branch",
     "git_sha",
@@ -83,6 +87,21 @@ pub const RESERVED: &[&str] = &[
     "sim_name",
     "sim_runtime",
 ];
+
+/// `{{gate}}`: this binary's `:gate`, shell-quoted, to prefix `xcodebuild`.
+fn gate_command() -> String {
+    let exe = std::env::current_exe()
+        .map(|p| p.display().to_string())
+        .unwrap_or_else(|_| "xc-dev".into());
+    let safe = exe
+        .chars()
+        .all(|c| c.is_ascii_alphanumeric() || "/._-+".contains(c));
+    if safe {
+        format!("{exe} :gate")
+    } else {
+        format!("'{}' :gate", exe.replace('\'', "'\\''"))
+    }
+}
 
 pub fn is_reserved(name: &str) -> bool {
     RESERVED.contains(&name)
