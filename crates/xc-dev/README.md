@@ -89,13 +89,14 @@ All built-ins are `:`-prefixed (they never collide with user task names):
 | `xc-dev :doctor` | Sanity-check the three TOMLs, `xcodebuild`, and every task's variable references |
 | `xc-dev :clean` | Dry-run: list local + system DerivedData for this project root |
 | `xc-dev :clean --yes` | Delete them (includes Packages under the root; skips `*.noindex`) |
+| `xc-dev :gate <cmd...>` | Run a command under the machine-wide build semaphore (see `{{gate}}`) |
 
 ## Built-in variables
 
 A small set of variables are always available (lazy-evaluated where they call out to git):
 
 `{{project_root}}`, `{{xc_dev_dir}}`, `{{derived_data}}`, `{{build_products_dir}}`,
-`{{app_path}}`, `{{date}}`, `{{timestamp}}`, `{{user}}`, `{{home}}`,
+`{{app_path}}`, `{{date}}`, `{{timestamp}}`, `{{user}}`, `{{home}}`, `{{gate}}`,
 `{{git_root}}`, `{{git_branch}}`, `{{git_sha}}`, `{{git_worktree_dir}}`,
 `{{git_worktree_name}}`, `{{git_worktree_slug}}`, `{{git_main_root}}`,
 `{{sim_id}}`, `{{sim_name}}`, `{{sim_runtime}}` (default sim — use `{{sim.<label>.id}}` for others),

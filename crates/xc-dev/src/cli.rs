@@ -29,10 +29,31 @@ pub enum Command {
     Clean {
         yes: bool,
     },
+    /// `:gate [--] <cmd...>` — run a command under the machine-wide build semaphore.
+    Gate {
+        cmd: Vec<String>,
+    },
 }
 
 pub fn parse(argv: &[String]) -> Result<Invocation, String> {
     let mut args: Vec<String> = argv.iter().skip(1).cloned().collect();
+    // `:gate` passes everything after it through verbatim (even `-v`).
+    if let Some(pos) = args.iter().position(|a| a != "-v" && a != "--verbose") {
+        if args[pos] == ":gate" {
+            let verbose = pos > 0;
+            let mut cmd = args.split_off(pos + 1);
+            if cmd.first().map(String::as_str) == Some("--") {
+                cmd.remove(0);
+            }
+            if cmd.is_empty() {
+                return Err("`:gate` requires a command".into());
+            }
+            return Ok(Invocation {
+                verbose,
+                command: Command::Gate { cmd },
+            });
+        }
+    }
     let mut verbose = false;
     args.retain(|a| {
         if a == "-v" || a == "--verbose" {
@@ -276,6 +297,22 @@ mod tests {
             Command::Clean { yes } => assert!(yes),
             other => panic!("expected Clean, got {other:?}"),
         }
+    }
+
+    #[test]
+    fn gate_passes_args_verbatim() {
+        let i = p(&[":gate", "--", "xcodebuild", "-v", "build"]).unwrap();
+        assert!(!i.verbose);
+        match i.command {
+            Command::Gate { cmd } => assert_eq!(cmd, vec!["xcodebuild", "-v", "build"]),
+            other => panic!("expected Gate, got {other:?}"),
+        }
+    }
+
+    #[test]
+    fn gate_requires_command() {
+        let err = p(&[":gate"]).unwrap_err();
+        assert!(err.contains("requires a command"));
     }
 
     #[test]

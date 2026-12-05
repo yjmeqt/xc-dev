@@ -86,6 +86,11 @@ Show the user the proposed task and ask before editing.
 | `xc-dev :clean` | Dry-run: list local + system DerivedData for this project |
 | `xc-dev :clean --yes` | Delete them (Packages under the root included; skips `*.noindex`) |
 | `xc-dev :sim bake` | Resolve simulator UDIDs into `simulator.toml` |
+| `xc-dev :gate <cmd...>` | Run a command under the machine-wide build semaphore |
+
+Tasks that prefix `xcodebuild` with `{{gate}}` may print
+`note: xc-dev gate: all N build slots busy, waiting:` and pause. That is the
+queue, not a hang; do not bypass it with raw `xcodebuild` or `XC_BUILD_GATE=0`.
 
 ## Common patterns
 

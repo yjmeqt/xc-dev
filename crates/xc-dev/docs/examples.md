@@ -194,6 +194,29 @@ cmd  = "xc-dev :clean --yes"
 
 Do **not** use a bare `rm -rf {{derived_data}}` alone — that misses system caches
 created by Xcode / package tests.
+
+## Limit concurrent builds
+
+Several worktrees (or agents) building at once can saturate the machine.
+Prefix `xcodebuild` with `{{gate}}` and it queues for one of `XC_BUILD_SLOTS`
+(default 2) machine-wide slots:
+
+```toml
+[tasks.build]
+cmd = """
+set -o pipefail
+{{gate}} xcodebuild -scheme {{scheme}} -derivedDataPath {{derived_data}} build 2>&1 | xcbeautify
+"""
+```
+
+- While queued it prints `note: xc-dev gate: all 2 build slots busy, waiting:`
+  with the current holders. `note:` lines pass through `xcbeautify`.
+- Commands with the same `-derivedDataPath` also run one at a time, because
+  concurrent builds into one DerivedData fail with "database is locked".
+- `XC_BUILD_GATE=0` runs ungated. Locks live in `~/Library/Caches/xc-dev-gate/`
+  (`XC_BUILD_GATE_DIR` overrides).
+- A `stop` task using `pkill -f "xcodebuild.*{{derived_data}}"` also cancels a
+  queued build, since the gate's command line contains both.
 ## CI: build, test, archive
 
 ```toml
